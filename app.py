@@ -18,6 +18,15 @@ st.set_page_config(
     layout="wide"
 )
 
+# ─── HTML HELPER ────────────────────────────────────
+# Removes indentation and blank lines so Streamlit does not
+# interpret indented HTML as a code block (this caused the "</div>" boxes).
+def clean_html(s):
+    return "\n".join(line.strip() for line in s.strip().splitlines() if line.strip())
+
+def render(s):
+    st.markdown(clean_html(s), unsafe_allow_html=True)
+
 # ─── LOAD MODELS ────────────────────────────────────
 @st.cache_resource
 def load_models():
@@ -152,7 +161,6 @@ def gauge_riesgo(probabilidad, color):
         mode="gauge+number",
         value=probabilidad * 100,
         number={"suffix": "%", "font": {"size": 42, "color": color}},
-        title={"text": "Risk probability", "font": {"size": 17, "color": "#0f172a"}},
         gauge={
             "axis": {
                 "range": [0, 100],
@@ -176,14 +184,14 @@ def gauge_riesgo(probabilidad, color):
     ))
 
     fig.update_layout(
-        height=260,
-        margin=dict(l=20, r=20, t=45, b=10),
+        height=240,
+        margin=dict(l=25, r=25, t=25, b=10),
         paper_bgcolor="white"
     )
     return fig
 
 def barra_zscore(valor, color):
-    # Convierte Z-score de rango -3 a 3 en porcentaje visual.
+    # Converts a Z-score in the -3 to 3 range into a visual percentage.
     v = max(-3, min(3, valor))
     posicion = ((v + 3) / 6) * 100
     return f"""
@@ -196,7 +204,12 @@ def barra_zscore(valor, color):
             <div class="z-marker" style="left:{posicion}%; background:{color};"></div>
         </div>
         <div class="zscale">
-            <span>-3</span><span>-2</span><span>0</span><span>2</span><span>3</span>
+            <span style="left:0%; transform:none;">-3</span>
+            <span style="left:16.67%;">-2</span>
+            <span style="left:33.33%;">-1</span>
+            <span style="left:50%;">0</span>
+            <span style="left:83.33%;">2</span>
+            <span style="left:100%; transform:translateX(-100%);">3</span>
         </div>
     </div>
     """
@@ -212,7 +225,7 @@ st.markdown("""
 
     .block-container {
         max-width: 1320px;
-        padding-top: 1rem;
+        padding-top: 3.5rem;
         padding-left: 1.4rem;
         padding-right: 1.4rem;
     }
@@ -262,7 +275,7 @@ st.markdown("""
         border: 1px solid #dbeafe;
         border-radius: 24px;
         padding: 1.3rem 1.5rem;
-        margin-bottom: 1rem;
+        margin-bottom: 1.4rem;
         box-shadow: 0 12px 34px rgba(15, 23, 42, 0.06);
         display: flex;
         align-items: center;
@@ -295,20 +308,12 @@ st.markdown("""
         white-space: nowrap;
     }
 
-    .card {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 22px;
-        padding: 1.2rem;
-        margin-bottom: 1rem;
-        box-shadow: 0 8px 26px rgba(15, 23, 42, 0.055);
-    }
-
     .card-title {
         font-size: 1.05rem;
         font-weight: 900;
         color: #0f172a;
-        margin-bottom: 0.2rem;
+        margin-top: 0.6rem;
+        margin-bottom: 0.4rem;
     }
 
     .card-subtitle {
@@ -339,20 +344,13 @@ st.markdown("""
         line-height: 1.6;
     }
 
-    .result-strip {
-        background: #ffffff;
-        border: 1px solid #e2e8f0;
-        border-radius: 22px;
-        padding: 0.9rem 1.2rem;
-        margin-bottom: 1rem;
-        box-shadow: 0 8px 24px rgba(15, 23, 42, 0.055);
-    }
-
     .result-hero {
         color: white;
         border-radius: 22px;
         padding: 1.35rem;
         text-align: center;
+        margin-top: 0.8rem;
+        margin-bottom: 0.6rem;
         box-shadow: 0 14px 34px rgba(15, 23, 42, 0.16);
     }
 
@@ -378,7 +376,7 @@ st.markdown("""
         padding: 1rem;
         text-align: center;
         box-shadow: 0 8px 22px rgba(15, 23, 42, 0.045);
-        min-height: 205px;
+        min-height: 170px;
     }
 
     .zlabel {
@@ -435,16 +433,21 @@ st.markdown("""
     }
 
     .zscale {
-        display: flex;
-        justify-content: space-between;
+        position: relative;
+        height: 1rem;
         color: #64748b;
         font-size: 0.68rem;
         font-weight: 750;
         margin-top: 0.45rem;
     }
 
+    .zscale span {
+        position: absolute;
+        transform: translateX(-50%);
+    }
+
     .summary {
-        background: #f8fafc;
+        background: #ffffff;
         border: 1px solid #e2e8f0;
         border-radius: 16px;
         padding: 0.8rem;
@@ -495,7 +498,7 @@ st.markdown("""
         display: grid;
         grid-template-columns: repeat(4, 1fr);
         gap: 0.75rem;
-        margin-top: 0.4rem;
+        margin-top: 1rem;
     }
 
     .mini {
@@ -522,13 +525,13 @@ st.markdown("""
 
     .warning {
         background: #eff6ff;
-        border-top: 1px solid #bfdbfe;
+        border: 1px solid #bfdbfe;
         color: #1e40af;
         padding: 0.75rem 1rem;
-        border-radius: 0 0 20px 20px;
+        border-radius: 14px;
         font-size: 0.82rem;
         font-weight: 650;
-        margin-top: 0.7rem;
+        margin-top: 0.9rem;
     }
 
     .stButton > button {
@@ -557,14 +560,14 @@ st.markdown("""
         text-align: center;
         color: #94a3b8;
         font-size: 0.78rem;
-        padding: 0.8rem 0 1rem;
+        padding: 1.2rem 0 1rem;
     }
 </style>
 """, unsafe_allow_html=True)
 
 # ─── SIMPLE SIDEBAR ──────────────────────────────────────
 with st.sidebar:
-    st.markdown("""
+    render("""
     <div class="side-brand">
         <div class="side-title">🩺 NutriScan Ecuador</div>
         <div class="side-text">
@@ -574,12 +577,12 @@ with st.sidebar:
             Support tool to guide growth checkups.
         </div>
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
 # ─── HEADER ──────────────────────────────────────────
 fecha_actual = datetime.now().strftime("%d/%m/%Y")
 
-st.markdown(f"""
+render(f"""
 <div class="topbar">
     <div>
         <div class="top-title">🩺 NutriScan Ecuador</div>
@@ -587,7 +590,7 @@ st.markdown(f"""
     </div>
     <div class="top-pill">📅 Today: {fecha_actual}</div>
 </div>
-""", unsafe_allow_html=True)
+""")
 
 # ─── INITIAL STATE ──────────────────────────────────────
 if "prediccion" not in st.session_state:
@@ -597,9 +600,8 @@ if "prediccion" not in st.session_state:
 form_col, info_col = st.columns([2.2, 0.85], gap="large")
 
 with form_col:
-    st.markdown('<div class="card">', unsafe_allow_html=True)
-    st.markdown('<div class="card-title">Child information</div>', unsafe_allow_html=True)
-    st.markdown('<div class="card-subtitle">Complete the anthropometric and sociodemographic data.</div>', unsafe_allow_html=True)
+    render('<div class="card-title">Child information</div>')
+    render('<div class="card-subtitle">Complete the anthropometric and sociodemographic data.</div>')
 
     with st.form("form_evaluacion"):
         c1, c2, c3 = st.columns(3)
@@ -614,10 +616,8 @@ with form_col:
 
         evaluar = st.form_submit_button("🔎 Assess nutritional status", use_container_width=True)
 
-    st.markdown('</div>', unsafe_allow_html=True)
-
 with info_col:
-    st.markdown("""
+    render("""
     <div class="info-card">
         <div class="info-title">What do we assess?</div>
         <div class="info-text">
@@ -627,7 +627,7 @@ with info_col:
         <br>
         <div style="font-size:3rem; text-align:center;">🛡️</div>
     </div>
-    """, unsafe_allow_html=True)
+    """)
 
 # ─── PREDICTION ──────────────────────────────────────────
 if evaluar:
@@ -666,9 +666,7 @@ if evaluar:
 pred = st.session_state.prediccion
 
 if pred is None:
-    st.markdown('<div class="card">', unsafe_allow_html=True)
     st.info("Complete the data and press **Assess nutritional status** to view the result.")
-    st.markdown('</div>', unsafe_allow_html=True)
 
 else:
     resultado = pred["resultado"]
@@ -676,21 +674,15 @@ else:
     main_col, side_col = st.columns([1.55, 0.85], gap="large")
 
     with main_col:
-        st.markdown('<div class="result-strip">', unsafe_allow_html=True)
-        st.markdown(
-            f"""
-            <div class="result-hero" style="background: linear-gradient(135deg, {resultado['color']}, #0f172a);">
-                <h2>{resultado['icono']} {resultado['estado']}</h2>
-                <p><b>{resultado['subtitulo']}</b></p>
-                <p>{resultado['mensaje']}</p>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-        st.markdown('</div>', unsafe_allow_html=True)
+        render(f"""
+        <div class="result-hero" style="background: linear-gradient(135deg, {resultado['color']}, #0f172a);">
+            <h2>{resultado['icono']} {resultado['estado']}</h2>
+            <p><b>{resultado['subtitulo']}</b></p>
+            <p>{resultado['mensaje']}</p>
+        </div>
+        """)
 
-        st.markdown('<div class="card">', unsafe_allow_html=True)
-        st.markdown('<div class="card-title">Anthropometric indicators</div>', unsafe_allow_html=True)
+        render('<div class="card-title">Anthropometric indicators</div>')
         z1, z2, z3 = st.columns(3)
 
         z_items = [
@@ -702,35 +694,25 @@ else:
         for col, label, name, value in z_items:
             estado, color, icono = estado_zscore(value)
             with col:
-                st.markdown(
-                    f"""
-                    <div class="zcard">
-                        <div class="zlabel">{label}</div>
-                        <div class="zname">{name}</div>
-                        <div class="zvalue" style="color:{color};">{value:.2f}</div>
-                        <div class="zstate" style="color:{color};">{icono} {estado}</div>
-                        {barra_zscore(value, color)}
-                    </div>
-                    """,
-                    unsafe_allow_html=True
-                )
+                render(f"""
+                <div class="zcard">
+                    <div class="zlabel">{label}</div>
+                    <div class="zname">{name}</div>
+                    <div class="zvalue" style="color:{color};">{value:.2f}</div>
+                    <div class="zstate" style="color:{color};">{icono} {estado}</div>
+                    {barra_zscore(value, color)}
+                </div>
+                """)
 
-        st.markdown('</div>', unsafe_allow_html=True)
-
-        st.markdown("""
-        <div class="card">
-            <div class="mini-grid">
-        """, unsafe_allow_html=True)
-
-        st.markdown(
-            f"""
+        render(f"""
+        <div class="mini-grid">
             <div class="mini">
-                <div class="mini-label">IMC</div>
+                <div class="mini-label">BMI</div>
                 <div class="mini-value">{pred['imc']}</div>
             </div>
             <div class="mini">
-                <div class="mini-label">Edad</div>
-                <div class="mini-value">{pred['edad_meses']} meses</div>
+                <div class="mini-label">Age</div>
+                <div class="mini-value">{pred['edad_meses']} months</div>
             </div>
             <div class="mini">
                 <div class="mini-label">Area</div>
@@ -740,70 +722,51 @@ else:
                 <div class="mini-label">Date</div>
                 <div class="mini-value">{pred['fecha']}</div>
             </div>
-            """,
-            unsafe_allow_html=True
-        )
-
-        st.markdown("""
-            </div>
-            <div class="warning">
-                ℹ️ This tool provides support and does not replace the judgment of a health professional.
-            </div>
         </div>
-        """, unsafe_allow_html=True)
+        <div class="warning">
+            ℹ️ This tool provides support and does not replace the judgment of a health professional.
+        </div>
+        """)
 
     with side_col:
-        st.markdown('<div class="card">', unsafe_allow_html=True)
-        st.markdown('<div class="card-title">Probabilidad de riesgo</div>', unsafe_allow_html=True)
+        render('<div class="card-title">Risk probability</div>')
         st.plotly_chart(gauge_riesgo(pred["probabilidad"], resultado["color"]), use_container_width=True)
-        st.markdown('</div>', unsafe_allow_html=True)
 
-        st.markdown('<div class="card">', unsafe_allow_html=True)
-        st.markdown('<div class="card-title">Summary</div>', unsafe_allow_html=True)
-        st.markdown(
-            f"""
-            <div class="summary">
-                <div class="summary-label">Sex</div>
-                <div class="summary-value">{pred['sexo']}</div>
-            </div>
-            <div class="summary">
-                <div class="summary-label">Weight / Height</div>
-                <div class="summary-value">{pred['peso_kg']} kg · {pred['talla_cm']} cm</div>
-            </div>
-            <div class="summary">
-                <div class="summary-label">Region</div>
-                <div class="summary-value">{pred['region']}</div>
-            </div>
-            <div class="summary">
-                <div class="summary-label">Risk level</div>
-                <div class="summary-value">{resultado['riesgo']}</div>
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-        st.markdown('</div>', unsafe_allow_html=True)
+        render('<div class="card-title">Summary</div>')
+        render(f"""
+        <div class="summary">
+            <div class="summary-label">Sex</div>
+            <div class="summary-value">{pred['sexo']}</div>
+        </div>
+        <div class="summary">
+            <div class="summary-label">Weight / Height</div>
+            <div class="summary-value">{pred['peso_kg']} kg · {pred['talla_cm']} cm</div>
+        </div>
+        <div class="summary">
+            <div class="summary-label">Region</div>
+            <div class="summary-value">{pred['region']}</div>
+        </div>
+        <div class="summary">
+            <div class="summary-label">Risk level</div>
+            <div class="summary-value">{resultado['riesgo']}</div>
+        </div>
+        """)
 
-        st.markdown('<div class="card">', unsafe_allow_html=True)
-        st.markdown('<div class="card-title">Recommendation</div>', unsafe_allow_html=True)
-
+        render('<div class="card-title">Recommendation</div>')
         rec_html = "".join([f'<div class="rec-item">✅ {r}</div>' for r in resultado["recomendaciones"]])
 
-        st.markdown(
-            f"""
-            <div class="recommendation">
-                {rec_html}
-            </div>
-            <div class="next-control">
-                📅 Suggested next checkup: {resultado['control']}
-            </div>
-            """,
-            unsafe_allow_html=True
-        )
-        st.markdown('</div>', unsafe_allow_html=True)
+        render(f"""
+        <div class="recommendation">
+            {rec_html}
+        </div>
+        <div class="next-control">
+            📅 Suggested next checkup: {resultado['control']}
+        </div>
+        """)
 
 # ─── FOOTER ───────────────────────────────────────
-st.markdown("""
+render("""
 <div class="footer">
     NutriScan Ecuador · Child nutritional assessment system · ESPOCH Morona Santiago Campus
 </div>
-""", unsafe_allow_html=True)
+""")

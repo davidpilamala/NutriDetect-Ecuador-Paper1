@@ -1,0 +1,7 @@
+streamlit==1.45.1
+pandas
+numpy
+plotly
+joblib
+scikit-learn==1.6.1
+xgboost==3.2.0
