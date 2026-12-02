@@ -9,7 +9,10 @@ import pandas as pd
 import plotly.graph_objects as go
 import joblib
 import numpy as np
-from datetime import datetime
+from datetime import datetime, timezone, timedelta
+
+# Ecuador time (UTC-5, no daylight saving). The server runs in UTC.
+TZ_ECUADOR = timezone(timedelta(hours=-5))
 
 # ─── PAGE CONFIGURATION ─────────────────────────────
 st.set_page_config(
@@ -565,22 +568,8 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# ─── SIMPLE SIDEBAR ──────────────────────────────────────
-with st.sidebar:
-    render("""
-    <div class="side-brand">
-        <div class="side-title">🩺 NutriScan Ecuador</div>
-        <div class="side-text">
-            Intelligent system for child nutritional assessment.
-        </div>
-        <div class="side-note">
-            Support tool to guide growth checkups.
-        </div>
-    </div>
-    """)
-
 # ─── HEADER ──────────────────────────────────────────
-fecha_actual = datetime.now().strftime("%d/%m/%Y")
+fecha_actual = datetime.now(TZ_ECUADOR).strftime("%d/%m/%Y")
 
 render(f"""
 <div class="topbar">
@@ -646,7 +635,7 @@ if evaluar:
     resultado = resultado_final(haz, waz, whz, probabilidad, pred_clf)
 
     st.session_state.prediccion = {
-        "fecha": datetime.now().strftime("%d/%m/%Y %H:%M"),
+        "fecha": datetime.now(TZ_ECUADOR).strftime("%d/%m/%Y %H:%M"),
         "edad_meses": edad_meses,
         "peso_kg": peso_kg,
         "talla_cm": talla_cm,
@@ -666,7 +655,7 @@ if evaluar:
 pred = st.session_state.prediccion
 
 if pred is None:
-    st.info("Complete the data and press **Assess nutritional status** to view the result.")
+    render('<div class="warning">ℹ️ Complete the data and press <b>Assess nutritional status</b> to view the result.</div>')
 
 else:
     resultado = pred["resultado"]
